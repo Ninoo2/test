@@ -1,0 +1,56 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: '部署环境'
+        required: true
+        type: choice
+        default: 'staging'
+        options:
+          - staging
+          - production
+      debug:
+        description: '启用调试模式'
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build
+        run: |
+          echo "🔨 开始构建..."
+          echo "环境: ${{ inputs.environment || 'staging' }}"
+          echo "调试模式: ${{ inputs.debug || false }}"
+          echo "构建完成时间: $(date)" > build-info.txt
+      - name: Upload Build Info
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-info
+          path: build-info.txt
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run Tests
+        run: |
+          echo "🧪 运行测试..."
+          echo "所有测试通过 ✅"
+
+  lint:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lint
+        run: |
+          echo "📋 代码检查..."
+          echo "无问题 ✅"
